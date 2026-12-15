@@ -79,11 +79,9 @@ jobs:
            export KBUILD_BUILD_HOST=Builder
            export KBUILD_COMPILER_STRING="$CLANG_PATH/clang"
 
-           LDS_URL=$(echo "https://githubusercontent.com" "/tbyool/kernel_xiaomi_sweet/main-miui/scripts/module-lto.lds" | tr -d ' ')
-           curl -LSs "$LDS_URL" -o scripts/module-lto.lds
+           
            find scripts -type f -exec chmod +x {} +
 
-           make O=out vendor/sweet_defconfig
 
            make O=out vendor/sweet_defconfig
            chmod +x scripts/config
