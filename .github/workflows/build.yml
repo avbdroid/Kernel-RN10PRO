@@ -14,21 +14,37 @@ jobs:
           fetch-depth: 1
     - name: Fix Windows Case-Sensitive Headers
       run: |
-            cd include/uapi/linux/netfilter
-            for f in xt_mark.h xt_connmark.h xt_dscp.h xt_rateest.h xt_tcpmss.h; do
-              upper=$(echo "$f" | sed 's/xt_\(.*\)\.h/xt_\U\1.h/')
-              [ -f "$f" ] && [ ! -f "$upper" ] && cp "$f" "$upper"
-            done
-            cd ../netfilter_ipv4
-            for f in ipt_ecn.h ipt_ttl.h; do
-              upper=$(echo "$f" | sed 's/ipt_\(.*\)\.h/ipt_\U\1.h/')
-              [ -f "$f" ] && [ ! -f "$upper" ] && cp "$f" "$upper"
-            done
-            cd ../netfilter_ipv6
-            for f in ip6t_hl.h; do
-              upper=$(echo "$f" | sed 's/ip6t_\(.*\)\.h/ip6t_\U\1.h/')
-              [ -f "$f" ] && [ ! -f "$upper" ] && cp "$f" "$upper"
-            done
+        cd include/uapi/linux/netfilter
+        for f in xt_mark.h xt_connmark.h xt_dscp.h xt_rateest.h xt_tcpmss.h; do
+          upper=$(echo "$f" | sed 's/xt_\(.*\)\.h/xt_\U\1.h/')
+          [ -f "$f" ] && [ ! -f "$upper" ] && cp "$f" "$upper"
+        done
+        cd ../netfilter_ipv4
+        for f in ipt_ecn.h ipt_ttl.h; do
+          upper=$(echo "$f" | sed 's/ipt_\(.*\)\.h/ipt_\U\1.h/')
+          [ -f "$f" ] && [ ! -f "$upper" ] && cp "$f" "$upper"
+        done
+        cd ../netfilter_ipv6
+        for f in ip6t_hl.h; do
+          upper=$(echo "$f" | sed 's/ip6t_\(.*\)\.h/ip6t_\U\1.h/')
+          [ -f "$f" ] && [ ! -f "$upper" ] && cp "$f" "$upper"
+        done
+        cd ../../../../net/netfilter
+        for f in xt_mark.c xt_connmark.c xt_dscp.c xt_rateest.c xt_tcpmss.c xt_hl.c; do
+          upper=$(echo "$f" | sed 's/xt_\(.*\)\.c/xt_\U\1.c/')
+          [ -f "$f" ] && [ ! -f "$upper" ] && cp "$f" "$upper"
+        done
+        cd ../ipv4/netfilter
+        for f in ipt_ecn.c ipt_ttl.c; do
+          upper=$(echo "$f" | sed 's/ipt_\(.*\)\.c/ipt_\U\1.c/')
+          [ -f "$f" ] && [ ! -f "$upper" ] && cp "$f" "$upper"
+        done
+        cd ../../ipv6/netfilter
+        for f in ip6t_hl.c; do
+          upper=$(echo "$f" | sed 's/ip6t_\(.*\)\.c/ip6t_\U\1.c/')
+          [ -f "$f" ] && [ ! -f "$upper" ] && cp "$f" "$upper"
+        done
+
 
     - name: Free Disk Space
       run: |
