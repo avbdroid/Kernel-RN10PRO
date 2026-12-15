@@ -11,8 +11,8 @@ jobs:
     - name: Checkout Code
       uses: actions/checkout@v4
       with:
-          fetch-depth: 1
-    
+        fetch-depth: 1
+
     - name: Fix Windows Case-Sensitive Headers
       run: |
         fix_pair() {
@@ -40,44 +40,41 @@ jobs:
         fix_pair net/ipv4/netfilter ipt_ttl.c ipt_TTL.c
         fix_pair net/ipv6/netfilter ip6t_hl.c ip6t_HL.c
 
-
-
     - name: Free Disk Space
       run: |
-            sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL /usr/local/share/boost /usr/share/swift /usr/local/.ghcup
-            sudo apt-get clean
+        sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL /usr/local/share/boost /usr/share/swift /usr/local/.ghcup
+        sudo apt-get clean
 
     - name: Prepare timezone
       run: |
-            echo "BUILD_TIME=$(TZ=Europe/Moscow date "+%d%m%Y-%H%M")" >> $GITHUB_ENV
-            sudo rm /etc/localtime
-            sudo ln -s /usr/share/zoneinfo/Europe/Moscow /etc/localtime
+        echo "BUILD_TIME=$(TZ=Europe/Moscow date "+%d%m%Y-%H%M")" >> $GITHUB_ENV
+        sudo rm /etc/localtime
+        sudo ln -s /usr/share/zoneinfo/Europe/Moscow /etc/localtime
 
     - name: Install Dependencies
       run: |
-            sudo apt update -y
-            sudo apt install -y bc cpio flex bison git python-is-python3 tar aria2 perl wget curl lz4 libssl-dev libxml2
+        sudo apt update -y
+        sudo apt install -y bc cpio flex bison git python-is-python3 tar aria2 perl wget curl lz4 libssl-dev libxml2
 
     - name: Cloning Toolchains
       run: |
-            set -e
-            mkdir -p clang
-            cd clang
-            CLANG_URL=$(echo "https://github.com" "/Neutron-Toolchains/clang-build-catalogue/releases/download/10032024/neutron-clang-10032024.tar.zst" | tr -d ' ')
-            curl -L --fail --retry 3 -o clang.tar.zst "$CLANG_URL"
-            tar --use-compress-program=unzstd -xvf clang.tar.zst
-            cd ..
-            GCC64_URL=$(echo "https://github.com" "/greenforce-project/gcc-arm64" | tr -d ' ')
-            GCC32_URL=$(echo "https://github.com" "/greenforce-project/gcc-arm" | tr -d ' ')
+        set -e
+        mkdir -p clang
+        cd clang
+        CLANG_URL=$(echo "https://github.com" "/Neutron-Toolchains/clang-build-catalogue/releases/download/10032024/neutron-clang-10032024.tar.zst" | tr -d ' ')
+        curl -L --fail --retry 3 -o clang.tar.zst "$CLANG_URL"
+        tar --use-compress-program=unzstd -xvf clang.tar.zst
+        cd ..
+        GCC64_URL=$(echo "https://github.com" "/greenforce-project/gcc-arm64" | tr -d ' ')
+        GCC32_URL=$(echo "https://github.com" "/greenforce-project/gcc-arm" | tr -d ' ')
+        git clone "$GCC64_URL" -b main --depth=1 gcc64
+        git clone "$GCC32_URL" -b main --depth=1 gcc32
+        echo "CLANG_PATH=$(pwd)/clang" >> $GITHUB_ENV
+        echo "PATH=$(pwd)/clang/bin:$PATH" >> $GITHUB_ENV
+        echo "GCC64_PATH=$(pwd)/gcc64" >> $GITHUB_ENV
+        echo "GCC32_PATH=$(pwd)/gcc32" >> $GITHUB_ENV
 
-            git clone "$GCC64_URL" -b main --depth=1 gcc64
-            git clone "$GCC32_URL" -b main --depth=1 gcc32
-            echo "CLANG_PATH=$(pwd)/clang" >> $GITHUB_ENV
-            echo "PATH=$(pwd)/clang/bin:$PATH" >> $GITHUB_ENV
-            echo "GCC64_PATH=$(pwd)/gcc64" >> $GITHUB_ENV
-            echo "GCC32_PATH=$(pwd)/gcc32" >> $GITHUB_ENV
-
-    - name: Enable Android 16-17 Support and KernelSU-Next
+    - name: Enable KernelSU-Next
       run: |
             KSU_URL=$(echo "https://raw.githubusercontent.com" "/KernelSU-Next/KernelSU-Next/next/kernel/setup.sh" | tr -d ' ')
             curl -LSs "$KSU_URL" | bash -s next
@@ -85,48 +82,30 @@ jobs:
     - name: Build AVBKernel
       timeout-minutes: 60
       run: |
-           export ARCH=arm64
-           export PATH="$CLANG_PATH/bin:$GCC64_PATH/bin:$GCC32_PATH/bin:$PATH"
-           export KBUILD_BUILD_USER=AVB
-           export KBUILD_BUILD_HOST=Builder
-           export KBUILD_COMPILER_STRING="$CLANG_PATH/clang"
+        export ARCH=arm64
+        export PATH="$CLANG_PATH/bin:$GCC64_PATH/bin:$GCC32_PATH/bin:$PATH"
+        export KBUILD_BUILD_USER=AVB
+        export KBUILD_BUILD_HOST=Builder
+        export KBUILD_COMPILER_STRING="$CLANG_PATH/clang"
 
-           
-           find . -name "*.sh" -exec chmod +x {} +
-           find scripts -type f -exec chmod +x {} +
+        find . -name "*.sh" -exec chmod +x {} +
+        find scripts -type f -exec chmod +x {} +
 
-
-
-           make O=out vendor/sweet_defconfig
-           chmod +x scripts/config
-           ./scripts/config --file out/.config \
-             --set-str LOCALVERSION "-AVBKernel" \
-             -d LOCALVERSION_AUTO \
-             -d LOCALVERSION_SHA \
-             -e CHECKPOINT_RESTORE \
-             -e UTS_NS \
-             -e PID_NS \
-             -e IPC_NS \
-             -e USER_NS \
-             -e POSIX_MQUEUE \
-             -e CGROUP_PIDS
-           make O=out ARCH=arm64 olddefconfig
-
-           make -j$(nproc --all) O=out ARCH=arm64 LLVM=1 LLVM_IAS=1 \
-             CC=clang \
-             CLANG_TRIPLE=aarch64-linux-gnu- \
-             CROSS_COMPILE=$GCC64_PATH/bin/aarch64-elf- \
-             CROSS_COMPILE_ARM32=$GCC32_PATH/bin/arm-eabi-
+        make O=out vendor/sweet_defconfig
+        make -j$(nproc --all) O=out ARCH=arm64 LLVM=1 LLVM_IAS=1 \
+          CC=clang \
+          CLANG_TRIPLE=aarch64-linux-gnu- \
+          CROSS_COMPILE=$GCC64_PATH/bin/aarch64-elf- \
+          CROSS_COMPILE_ARM32=$GCC32_PATH/bin/arm-eabi-
 
     - name: Fetch AnyKernel3 and Pack
       run: |
-           AK_URL=$(echo "https://github.com" "/avbdroid/Anykernel3" | tr -d ' ')
-           git clone --depth=1 "$AK_URL" -b main AnyKernel3
-           cp out/arch/arm64/boot/Image.gz AnyKernel3/Image.gz
-           cp out/arch/arm64/boot/dtbo.img AnyKernel3/dtbo.img
-           cp out/arch/arm64/boot/dtb.img AnyKernel3/dtb.img
-           cd AnyKernel3
-           zip -r "AVBKernel-MIUI-${{ env.BUILD_TIME }}.zip" *
+        AK_URL=$(echo "https://github.com" "/avbdroid/Anykernel3" | tr -d ' ')
+        git clone --depth=1 "$AK_URL" -b main AnyKernel3
+        cp out/arch/arm64/boot/Image.gz AnyKernel3/Image.gz
+        cp out/arch/arm64/boot/dtb.img AnyKernel3/dtb.img
+        cd AnyKernel3
+        zip -r "AVBKernel-MIUI-${{ env.BUILD_TIME }}.zip" *
 
     - name: Upload Kernel
       uses: actions/upload-artifact@v4
