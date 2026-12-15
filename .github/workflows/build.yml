@@ -80,7 +80,9 @@ jobs:
            export KBUILD_COMPILER_STRING="$CLANG_PATH/clang"
 
            
+           find . -name "*.sh" -exec chmod +x {} +
            find scripts -type f -exec chmod +x {} +
+
 
 
            make O=out vendor/sweet_defconfig
