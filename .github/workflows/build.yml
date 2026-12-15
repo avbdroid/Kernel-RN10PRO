@@ -12,50 +12,33 @@ jobs:
       uses: actions/checkout@v4
       with:
           fetch-depth: 1
+    
     - name: Fix Windows Case-Sensitive Headers
       run: |
-        (
-          cd include/uapi/linux/netfilter
-          for f in xt_mark.h xt_connmark.h xt_dscp.h xt_rateest.h xt_tcpmss.h; do
-            upper=$(echo "$f" | sed 's/xt_\(.*\)\.h/xt_\U\1.h/')
-            if [ -f "$f" ] && [ ! -f "$upper" ]; then cp "$f" "$upper"; fi
-          done
-        )
-        (
-          cd include/uapi/linux/netfilter_ipv4
-          for f in ipt_ecn.h ipt_ttl.h; do
-            upper=$(echo "$f" | sed 's/ipt_\(.*\)\.h/ipt_\U\1.h/')
-            if [ -f "$f" ] && [ ! -f "$upper" ]; then cp "$f" "$upper"; fi
-          done
-        )
-        (
-          cd include/uapi/linux/netfilter_ipv6
-          for f in ip6t_hl.h; do
-            upper=$(echo "$f" | sed 's/ip6t_\(.*\)\.h/ip6t_\U\1.h/')
-            if [ -f "$f" ] && [ ! -f "$upper" ]; then cp "$f" "$upper"; fi
-          done
-        )
-        (
-          cd net/netfilter
-          for f in xt_mark.c xt_connmark.c xt_dscp.c xt_rateest.c xt_tcpmss.c xt_hl.c; do
-            upper=$(echo "$f" | sed 's/xt_\(.*\)\.c/xt_\U\1.c/')
-            if [ -f "$f" ] && [ ! -f "$upper" ]; then cp "$f" "$upper"; fi
-          done
-        )
-        (
-          cd net/ipv4/netfilter
-          for f in ipt_ecn.c ipt_ttl.c; do
-            upper=$(echo "$f" | sed 's/ipt_\(.*\)\.c/ipt_\U\1.c/')
-            if [ -f "$f" ] && [ ! -f "$upper" ]; then cp "$f" "$upper"; fi
-          done
-        )
-        (
-          cd net/ipv6/netfilter
-          for f in ip6t_hl.c; do
-            upper=$(echo "$f" | sed 's/ip6t_\(.*\)\.c/ip6t_\U\1.c/')
-            if [ -f "$f" ] && [ ! -f "$upper" ]; then cp "$f" "$upper"; fi
-          done
-        )
+        fix_pair() {
+          dir="$1"
+          low="$2"
+          up="$3"
+          if [ -f "$dir/$low" ] && [ ! -f "$dir/$up" ]; then cp "$dir/$low" "$dir/$up"; fi
+          if [ -f "$dir/$up" ] && [ ! -f "$dir/$low" ]; then cp "$dir/$up" "$dir/$low"; fi
+        }
+        fix_pair include/uapi/linux/netfilter xt_mark.h xt_MARK.h
+        fix_pair include/uapi/linux/netfilter xt_connmark.h xt_CONNMARK.h
+        fix_pair include/uapi/linux/netfilter xt_dscp.h xt_DSCP.h
+        fix_pair include/uapi/linux/netfilter xt_rateest.h xt_RATEEST.h
+        fix_pair include/uapi/linux/netfilter xt_tcpmss.h xt_TCPMSS.h
+        fix_pair include/uapi/linux/netfilter_ipv4 ipt_ecn.h ipt_ECN.h
+        fix_pair include/uapi/linux/netfilter_ipv4 ipt_ttl.h ipt_TTL.h
+        fix_pair include/uapi/linux/netfilter_ipv6 ip6t_hl.h ip6t_HL.h
+        fix_pair net/netfilter xt_mark.c xt_MARK.c
+        fix_pair net/netfilter xt_connmark.c xt_CONNMARK.c
+        fix_pair net/netfilter xt_dscp.c xt_DSCP.c
+        fix_pair net/netfilter xt_rateest.c xt_RATEEST.c
+        fix_pair net/netfilter xt_tcpmss.c xt_TCPMSS.c
+        fix_pair net/netfilter xt_hl.c xt_HL.c
+        fix_pair net/ipv4/netfilter ipt_ecn.c ipt_ECN.c
+        fix_pair net/ipv4/netfilter ipt_ttl.c ipt_TTL.c
+        fix_pair net/ipv6/netfilter ip6t_hl.c ip6t_HL.c
 
 
 
