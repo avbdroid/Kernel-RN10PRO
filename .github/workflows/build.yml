@@ -59,18 +59,10 @@ jobs:
     - name: Cloning Toolchains
       run: |
         set -e
-        mkdir -p clang
-        cd clang
-        CLANG_URL=$(echo "https://github.com" "/Neutron-Toolchains/clang-build-catalogue/releases/download/10032024/neutron-clang-10032024.tar.zst" | tr -d ' ')
-        curl -L --fail --retry 3 -o clang.tar.zst "$CLANG_URL"
-        tar --use-compress-program=unzstd -xvf clang.tar.zst
-        cd ..
-        GCC64_URL=$(echo "https://github.com" "/greenforce-project/gcc-arm64" | tr -d ' ')
-        GCC32_URL=$(echo "https://github.com" "/greenforce-project/gcc-arm" | tr -d ' ')
-        git clone "$GCC64_URL" -b main --depth=1 gcc64
-        git clone "$GCC32_URL" -b main --depth=1 gcc32
-        echo "CLANG_PATH=$(pwd)/clang" >> $GITHUB_ENV
-        echo "PATH=$(pwd)/clang/bin:$PATH" >> $GITHUB_ENV
+        GCC64_URL=$(echo "https://github.com" "/mvaisakh/gcc-arm64" | tr -d ' ')
+        GCC32_URL=$(echo "https://github.com" "/mvaisakh/gcc-arm" | tr -d ' ')
+        git clone "$GCC64_URL" -b gcc-new --depth=1 gcc64
+        git clone "$GCC32_URL" -b gcc-new --depth=1 gcc32
         echo "GCC64_PATH=$(pwd)/gcc64" >> $GITHUB_ENV
         echo "GCC32_PATH=$(pwd)/gcc32" >> $GITHUB_ENV
 
@@ -79,24 +71,22 @@ jobs:
         KSU_URL=$(echo "https://raw.githubusercontent.com" "/KernelSU-Next/KernelSU-Next/next/kernel/setup.sh" | tr -d ' ')
         curl -LSs "$KSU_URL" | bash -s next
 
-    - name: Build AVBKernel
+        - name: Build AVBKernel
       timeout-minutes: 60
       run: |
         export ARCH=arm64
-        export PATH="$CLANG_PATH/bin:$GCC64_PATH/bin:$GCC32_PATH/bin:$PATH"
+        export PATH="$GCC64_PATH/bin:$GCC32_PATH/bin:$PATH"
         export KBUILD_BUILD_USER=AVB
         export KBUILD_BUILD_HOST=Builder
-        export KBUILD_COMPILER_STRING="$CLANG_PATH/clang"
 
         find . -name "*.sh" -exec chmod +x {} +
         find scripts -type f -exec chmod +x {} +
 
         make O=out vendor/sweet_defconfig
-        make -j$(nproc --all) O=out ARCH=arm64 LLVM=1 LLVM_IAS=1 \
-          CC=clang \
-          CLANG_TRIPLE=aarch64-linux-gnu- \
+        make -j$(nproc --all) O=out ARCH=arm64 \
           CROSS_COMPILE=$GCC64_PATH/bin/aarch64-elf- \
           CROSS_COMPILE_ARM32=$GCC32_PATH/bin/arm-eabi-
+
 
     - name: Fetch AnyKernel3 and Pack
       run: |
@@ -104,6 +94,7 @@ jobs:
         git clone --depth=1 "$AK_URL" -b main AnyKernel3
         cp out/arch/arm64/boot/Image.gz AnyKernel3/Image.gz
         cp out/arch/arm64/boot/dtb.img AnyKernel3/dtb.img
+        cp out/arch/arm64/boot/dtbo.img AnyKernel3/dtbo.img
         cd AnyKernel3
         zip -r "AVBKernel-MIUI-${{ env.BUILD_TIME }}.zip" *
 
