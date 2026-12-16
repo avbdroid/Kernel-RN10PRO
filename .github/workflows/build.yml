@@ -71,7 +71,7 @@ jobs:
         KSU_URL=$(echo "https://raw.githubusercontent.com" "/KernelSU-Next/KernelSU-Next/next/kernel/setup.sh" | tr -d ' ')
         curl -LSs "$KSU_URL" | bash -s next
 
-        - name: Build AVBKernel
+    - name: Build AVBKernel
       timeout-minutes: 60
       run: |
         export ARCH=arm64
