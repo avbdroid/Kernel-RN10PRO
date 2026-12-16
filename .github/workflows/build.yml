@@ -82,15 +82,14 @@ jobs:
         find . -name "*.sh" -exec chmod +x {} +
         find scripts -type f -exec chmod +x {} +
 
-                                make O=out vendor/sweet_defconfig
-        ./scripts/config --file out/.config -d CC_STACKPROTECTOR_STRONG -e CC_STACKPROTECTOR_NONE
+        make O=out vendor/sweet_defconfig
+        ./scripts/config --file out/.config \
+          -d CC_STACKPROTECTOR_STRONG \
+          -e CC_STACKPROTECTOR_NONE \
+          -d INIT_STACK_ALL_ZERO \
+          -d INIT_STACK_ALL \
+          -e INIT_STACK_NONE
         make O=out ARCH=arm64 olddefconfig
-        make -j$(nproc --all) O=out ARCH=arm64 \
-          CC=$GCC64_PATH/bin/aarch64-elf-gcc \
-          CROSS_COMPILE=$GCC64_PATH/bin/aarch64-elf- \
-          CROSS_COMPILE_COMPAT=$GCC32_PATH/bin/arm-eabi- \
-          CROSS_COMPILE_ARM32=$GCC32_PATH/bin/arm-eabi-
-
 
 
 
