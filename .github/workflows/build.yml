@@ -61,12 +61,13 @@ jobs:
         set -e
         GCC64_URL=$(echo "https://github.com" "/mvaisakh/gcc-arm64" | tr -d ' ')
         GCC32_URL=$(echo "https://github.com" "/mvaisakh/gcc-arm" | tr -d ' ')
-        git clone "$GCC64_URL" -b gcc-new --shallow-since="2025-05-15" gcc64
+        git clone "$GCC64_URL" -b gcc-new gcc64
         cd gcc64 && git checkout $(git rev-list -n 1 --before="2025-05-13" HEAD) && cd ..
-        git clone "$GCC32_URL" -b gcc-new --shallow-since="2025-05-15" gcc32
+        git clone "$GCC32_URL" -b gcc-new gcc32
         cd gcc32 && git checkout $(git rev-list -n 1 --before="2025-05-13" HEAD) && cd ..
         echo "GCC64_PATH=$(pwd)/gcc64" >> $GITHUB_ENV
         echo "GCC32_PATH=$(pwd)/gcc32" >> $GITHUB_ENV
+
 
 
     - name: Enable KernelSU-Next
