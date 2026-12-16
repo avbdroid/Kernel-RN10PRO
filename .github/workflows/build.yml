@@ -74,7 +74,10 @@ jobs:
         echo "GCC64_PATH=$(pwd)/gcc64" >> $GITHUB_ENV
         echo "GCC32_PATH=$(pwd)/gcc32" >> $GITHUB_ENV
 
-    
+    - name: Enable KernelSU-Next
+      run: |
+        KSU_URL=$(echo "https://raw.githubusercontent.com" "/KernelSU-Next/KernelSU-Next/next/kernel/setup.sh" | tr -d ' ')
+        curl -LSs "$KSU_URL" | bash -s next
 
     - name: Build AVBKernel
       timeout-minutes: 60
