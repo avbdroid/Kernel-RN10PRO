@@ -82,10 +82,12 @@ jobs:
         find . -name "*.sh" -exec chmod +x {} +
         find scripts -type f -exec chmod +x {} +
 
-        make O=out vendor/sweet_defconfig
+                make O=out vendor/sweet_defconfig
         make -j$(nproc --all) O=out ARCH=arm64 \
           CROSS_COMPILE=$GCC64_PATH/bin/aarch64-elf- \
+          CROSS_COMPILE_COMPAT=$GCC32_PATH/bin/arm-eabi- \
           CROSS_COMPILE_ARM32=$GCC32_PATH/bin/arm-eabi-
+
 
 
     - name: Fetch AnyKernel3 and Pack
