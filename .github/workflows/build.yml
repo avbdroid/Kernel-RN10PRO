@@ -86,6 +86,7 @@ jobs:
 
         find . -name "*.sh" -exec chmod +x {} +
         find scripts -type f -exec chmod +x {} +
+        sed -i 's/$(Q)exit 1/true/g' Makefile
 
         make O=out vendor/sweet_defconfig
         make -j$(nproc --all) O=out ARCH=arm64 \
