@@ -3,6 +3,9 @@ name: AVBKernel Build
 on:
   workflow_dispatch:
 
+env:
+  ANDROID_VER: "A14_A15"
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -67,10 +70,10 @@ jobs:
            cp out/arch/arm64/boot/dtbo.img AnyKernel3/
            cp out/arch/arm64/boot/dtb.img AnyKernel3/
            cd AnyKernel3
-           zip -r9 "../AVBKernel-MIUI-${{ env.BUILD_TIME }}.zip" * -x .git README.md
+           zip -r9 "../AVBKernel-MIUI-${{ env.ANDROID_VER }}-${{ env.BUILD_TIME }}.zip" * -x .git README.md
 
     - name: 📩 Upload Kernel
       uses: actions/upload-artifact@v4
       with:
-        name: AVBKernel-MIUI-${{ env.BUILD_TIME }}
-        path: AVBKernel-MIUI-${{ env.BUILD_TIME }}.zip
+        name: AVBKernel-MIUI-${{ env.ANDROID_VER }}-${{ env.BUILD_TIME }}
+        path: AVBKernel-MIUI-${{ env.ANDROID_VER }}-${{ env.BUILD_TIME }}.zip
