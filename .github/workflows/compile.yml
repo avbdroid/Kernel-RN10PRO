@@ -1,4 +1,4 @@
-name: AVBKernel Custom Build
+name: AVBKernel Build
 
 on:
   workflow_dispatch:
