@@ -38,9 +38,7 @@ jobs:
             echo "CLANG_PATH=$(pwd)/clang" >> $GITHUB_ENV
             echo "PATH=$(pwd)/clang/bin:$PATH" >> $GITHUB_ENV
 
-    - name: ✏️ Rebranding
-      run: |
-            sed -i 's/CONFIG_LOCALVERSION=.*/CONFIG_LOCALVERSION="-AVBKernel"/' arch/arm64/configs/vendor/sweet_defconfig
+    
 
     - name: ♻️ Build Kernel
       timeout-minutes: 60
