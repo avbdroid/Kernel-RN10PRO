@@ -1,35 +1,78 @@
-name: Compiling kernel
+name: AVBKernel Custom Build
 
 on:
-  push:
-    branches:
-      - "14-15"
-      - "11-13"
+  workflow_dispatch:
 
 jobs:
-  compile:
+  build:
     runs-on: ubuntu-latest
-
+    timeout-minutes: 90
     steps:
-      - name: Checkout current repo
-        uses: actions/checkout@v3
-        with:
+    - name: Checkout Code & Submodules
+      uses: actions/checkout@v4
+      with:
           fetch-depth: 1
           submodules: recursive
-          
-      - name: Convert submodules to full depth
-        run: git submodule foreach --recursive 'git fetch --unshallow || true'
 
-      - name: Set up dependencies
-        run: |
-          sudo apt update
-          sudo apt install bc build-essential bison flex zip gcc clang libc6 curl libstdc++6 git wget libssl-dev zstd lld python3 -y
+    - name: Convert submodules to full depth
+      run: git submodule foreach --recursive 'git fetch --unshallow || true'
 
-      - name: Setup Telegram bot and compile the kernel
-        env:
-          TELEGRAM_TOKEN: ${{ secrets.tg_token }}
-          TELEGRAM_CHAT: ${{ secrets.tg_chat }}
-        run: |
-          wget https://raw.githubusercontent.com/fabianonline/telegram.sh/refs/heads/master/telegram
-          chmod +x ./telegram
-          bash build.sh
+    - name: 💽 Free Disk Space
+      run: |
+            sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL /usr/local/share/boost /usr/share/swift /usr/local/.ghcup
+            sudo apt-get clean
+
+    - name: 🕚 Prepare timezone 
+      run: |
+            echo "BUILD_TIME=$(TZ=Europe/Moscow date "+%d%m%Y-%H%M")" >> $GITHUB_ENV
+
+    - name: ♻️ Install Dependencies
+      run: |
+            sudo apt update -y
+            sudo apt install -y bc build-essential bison flex zip gcc clang libc6 curl libstdc++6 git wget libssl-dev zstd lld python3
+
+    - name: ♻️ Cloning Clang
+      run: |
+            GL="https://gitlab.com"
+            git clone "${GL}/crdroidandroid/android_prebuilts_clang_host_linux-x86_clang-r547379.git" --depth=1 -b 15.0 clang
+            echo "CLANG_PATH=$(pwd)/clang" >> $GITHUB_ENV
+            echo "PATH=$(pwd)/clang/bin:$PATH" >> $GITHUB_ENV
+
+    - name: ✏️ Rebranding
+      run: |
+            sed -i 's/CONFIG_LOCALVERSION=.*/CONFIG_LOCALVERSION="-AVBKernel"/' arch/arm64/configs/vendor/sweet_defconfig
+
+    - name: ♻️ Build Kernel
+      timeout-minutes: 60
+      run: |
+           export ARCH=arm64
+           export KBUILD_BUILD_USER=avbdroid
+           export KBUILD_BUILD_HOST=CustomBuild
+           export KBUILD_COMPILER_STRING="$($CLANG_PATH/bin/clang --version | head -n 1 | perl -pe 's/\(http.*?\)//gs' | sed -e 's/  */ /g' -e 's/[[:space:]]*$//')"
+           
+           make O=out ARCH=arm64 vendor/sweet_defconfig
+           
+           make -j$(nproc --all) \
+             O=out \
+             ARCH=arm64 \
+             LLVM=1 \
+             LLVM_IAS=1 \
+             CROSS_COMPILE=aarch64-linux-gnu- \
+             CROSS_COMPILE_COMPAT=arm-linux-gnueabi-
+
+    - name: ♻️ Fetch AnyKernel3 & Pack
+      run: |
+           GH="https://github.com"
+           git clone -q "${GH}/avbdroid/Anykernel3.git" AnyKernel3
+           sed -i "s/kernel\.string=.*/kernel.string=AVBKernel-MIUI/" AnyKernel3/anykernel.sh
+           cp out/arch/arm64/boot/Image.gz AnyKernel3/
+           cp out/arch/arm64/boot/dtbo.img AnyKernel3/
+           cp out/arch/arm64/boot/dtb.img AnyKernel3/
+           cd AnyKernel3
+           zip -r9 "../AVBKernel-MIUI-${{ env.BUILD_TIME }}.zip" * -x .git README.md
+
+    - name: 📩 Upload Kernel
+      uses: actions/upload-artifact@v4
+      with:
+        name: AVBKernel-MIUI-${{ env.BUILD_TIME }}
+        path: AVBKernel-MIUI-${{ env.BUILD_TIME }}.zip
