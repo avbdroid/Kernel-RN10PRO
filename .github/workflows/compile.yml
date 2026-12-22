@@ -41,19 +41,8 @@ jobs:
             echo "CLANG_PATH=$(pwd)/clang" >> $GITHUB_ENV
             echo "PATH=$(pwd)/clang/bin:$PATH" >> $GITHUB_ENV
 
-    - name: 🧹 Clean .rej files
-      run: |
-            git config user.name "avbdroid"
-            git config user.email "avbdroid@https://github.com"
-            find . -name "*.rej" -delete
-            rm -f CONFLICTS_4.14.357.txt
-            git add .
-            git commit -m "Cleanup .rej conflict files" || true
-            git push || true
 
-
-
-
+            
     - name: ♻️ Build Kernel
       timeout-minutes: 60
       run: |
