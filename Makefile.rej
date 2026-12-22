@@ -5,6 +5,6 @@ diff a/Makefile b/Makefile	(rejected hunks)
  PATCHLEVEL = 14
 -SUBLEVEL = 356
 +SUBLEVEL = 357
- EXTRAVERSION = -openela
+ EXTRAVERSION =
  NAME = Petit Gorille
  
