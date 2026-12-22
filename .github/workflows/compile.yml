@@ -41,18 +41,16 @@ jobs:
             echo "CLANG_PATH=$(pwd)/clang" >> $GITHUB_ENV
             echo "PATH=$(pwd)/clang/bin:$PATH" >> $GITHUB_ENV
 
-    - name: ⬆️ Save 4.14.357 to Repo
+    - name: 🧹 Clean .rej files
       run: |
             git config user.name "avbdroid"
             git config user.email "avbdroid@https://github.com"
-            GH="https://github.com"
-            curl -sL "${GH}/crdroidandroid/android_kernel_xiaomi_sm6150/commit/9be6616.patch" -o 357.patch
-            git apply --reject 357.patch || true
-            rm -f 357.patch
-            find . -name "*.rej" > CONFLICTS_4.14.357.txt
+            find . -name "*.rej" -delete
+            rm -f CONFLICTS_4.14.357.txt
             git add .
-            git commit -m "LTS: Update to 4.14.357"
-            git push
+            git commit -m "Cleanup .rej conflict files" || true
+            git push || true
+
 
 
 
