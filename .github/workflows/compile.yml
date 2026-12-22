@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
 
 env:
-  ANDROID_VER: "A14_A15"
+  ANDROID_VER: "[A14_A15]"
 
 jobs:
   build:
