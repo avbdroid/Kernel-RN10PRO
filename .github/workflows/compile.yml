@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
 
 env:
-  ANDROID_VER: "A14_A15"
+  ANDROID_VER: "[A14-A17]"
 
 jobs:
   build:
@@ -41,7 +41,16 @@ jobs:
             echo "CLANG_PATH=$(pwd)/clang" >> $GITHUB_ENV
             echo "PATH=$(pwd)/clang/bin:$PATH" >> $GITHUB_ENV
 
-    
+    - name: ⬆️ Save 4.14.357 to Repo
+      run: |
+            git config user.name "avbdroid"
+            git config user.email "avbdroid@https://github.com"
+            GH="https://github. com"
+            curl -sL "${GH}/crdroidandroid/android_kernel_xiaomi_sm6150/commit/9be6616.patch" | git apply --3way
+            git add .
+            git commit -m "LTS: Update to 4.14.357"
+            git push
+
 
     - name: ♻️ Build Kernel
       timeout-minutes: 60
