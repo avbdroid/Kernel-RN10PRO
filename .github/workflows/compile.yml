@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
 
 env:
-  ANDROID_VER: "[A14-A17]"
+  ANDROID_VER: "[A14-A15]"
 
 jobs:
   build:
@@ -41,14 +41,7 @@ jobs:
             echo "CLANG_PATH=$(pwd)/clang" >> $GITHUB_ENV
             echo "PATH=$(pwd)/clang/bin:$PATH" >> $GITHUB_ENV
 
-    - name: ⬆️ Save 4.14.357 to Repo
-      run: |
-            git config user.name "avbdroid"
-            git config user.email "avbdroid@https://github.com"
-            curl -sL https://github.com | git apply --3way
-            git add .
-            git commit -m "LTS: Update to 4.14.357"
-            git push
+    
 
 
     - name: ♻️ Build Kernel
