@@ -1,0 +1,12 @@
+diff a/drivers/iio/light/opt3001.c b/drivers/iio/light/opt3001.c	(rejected hunks)
+@@ -145,6 +145,10 @@ static const struct opt3001_scale opt3001_scales[] = {
+ 		.val = 20966,
+ 		.val2 = 400000,
+ 	},
++	{
++		.val = 41932,
++		.val2 = 800000,
++	},
+ 	{
+ 		.val = 83865,
+ 		.val2 = 600000,

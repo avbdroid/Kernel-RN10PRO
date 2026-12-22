@@ -1,0 +1,9 @@
+diff a/drivers/iio/dac/Kconfig b/drivers/iio/dac/Kconfig	(rejected hunks)
+@@ -299,6 +299,7 @@ config STM32_DAC
+ 
+ config STM32_DAC_CORE
+ 	tristate
++	select REGMAP_MMIO
+ 
+ config VF610_DAC
+ 	tristate "Vybrid vf610 DAC driver"

@@ -1,0 +1,9 @@
+diff a/fs/nfs/nfs4state.c b/fs/nfs/nfs4state.c	(rejected hunks)
+@@ -1830,6 +1830,7 @@ static int nfs4_do_reclaim(struct nfs_client *clp, const struct nfs4_state_recov
+ 				set_bit(ops->owner_flag_bit, &sp->so_flags);
+ 				nfs4_put_state_owner(sp);
+ 				status = nfs4_recovery_handle_error(clp, status);
++				nfs4_free_state_owners(&freeme);
+ 				return (status != 0) ? status : -EAGAIN;
+ 			}
+ 

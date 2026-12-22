@@ -1,0 +1,10 @@
+diff a/fs/fat/namei_vfat.c b/fs/fat/namei_vfat.c	(rejected hunks)
+@@ -1029,7 +1029,7 @@ static int vfat_rename(struct inode *old_dir, struct dentry *old_dentry,
+ 	if (corrupt < 0) {
+ 		fat_fs_error(new_dir->i_sb,
+ 			     "%s: Filesystem corrupted (i_pos %lld)",
+-			     __func__, sinfo.i_pos);
++			     __func__, new_i_pos);
+ 	}
+ 	goto out;
+ }
