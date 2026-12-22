@@ -291,6 +291,7 @@ static inline void clk_bulk_unprepare(int num_clks, struct clk_bulk_data *clks)
  * clk_get should not be called from within interrupt context.
  */
 struct clk *clk_get(struct device *dev, const char *id);
+struct clk *clk_get_optional(struct device *dev, const char *id);
 
 /**
  * clk_bulk_get - lookup and obtain a number of references to clock producer.
@@ -690,6 +691,10 @@ int clk_set_flags(struct clk *clk, unsigned long flags);
 #else /* !CONFIG_HAVE_CLK */
 
 static inline struct clk *clk_get(struct device *dev, const char *id)
+{
+	return NULL;
+}
+static inline struct clk *clk_get_optional(struct device *dev, const char *id)
 {
 	return NULL;
 }
