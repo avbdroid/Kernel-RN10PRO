@@ -204,6 +204,17 @@ struct clk *clk_get(struct device *dev, const char *con_id)
 	return clk_get_sys(dev_id, con_id);
 }
 EXPORT_SYMBOL(clk_get);
+struct clk *clk_get_optional(struct device *dev, const char *id)
+{
+	struct clk *clk = clk_get(dev, id);
+
+	if (clk == ERR_PTR(-ENOENT))
+		return NULL;
+
+	return clk;
+}
+EXPORT_SYMBOL(clk_get_optional);
+
 
 void clk_put(struct clk *clk)
 {
