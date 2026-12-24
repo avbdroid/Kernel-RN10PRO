@@ -1270,8 +1270,10 @@ static int bpf_prog_load(union bpf_attr *attr)
 	if (CHECK_ATTR(BPF_PROG_LOAD))
 		return -EINVAL;
 
+	#ifndef CONFIG_ANDROID_SPOOF_KERNEL_VERSION_FOR_BPF
 	if (attr->prog_flags & ~BPF_F_STRICT_ALIGNMENT)
 		return -EINVAL;
+#endif
 
 	/* copy eBPF program license from user space */
 	if (strncpy_from_user(license, u64_to_user_ptr(attr->license),
@@ -1364,15 +1366,13 @@ retry_find_prog_type:
 	if (err)
 		goto free_prog;
 
-	/* run eBPF verifier */
+		/* run eBPF verifier */
 	err = bpf_check(&prog, attr);
 	if (err < 0) {
 #ifdef CONFIG_ANDROID_SPOOF_KERNEL_VERSION_FOR_BPF
-		if (err == -EINVAL) {
-			pr_err("eBPF verifier checks failed, keeping prog in disabled state");
-			prog->disabled = true;
-			goto skip_jit;
-		}
+		pr_err("eBPF verifier checks failed (%d), keeping prog in disabled state", err);
+		prog->disabled = true;
+		goto skip_jit;
 #endif
 		goto free_used_maps;
 	}
@@ -2024,8 +2024,13 @@ SYSCALL_DEFINE3(bpf, int, cmd, union bpf_attr __user *, uattr, unsigned int, siz
 	case BPF_BTF_LOAD:
 		err = bpf_btf_load(&attr);
 		break;
-	default:
+		default:
+#ifdef CONFIG_ANDROID_SPOOF_KERNEL_VERSION_FOR_BPF
+		pr_err("Pretending to support BPF cmd = %d", cmd);
+		err = 0;
+#else
 		err = -EINVAL;
+#endif
 		break;
 	}
 
